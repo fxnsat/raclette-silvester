@@ -41,7 +41,6 @@ input[type=text],textarea{width:100%;font:inherit;color:inherit;background:var(-
 input[type=text]:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
 textarea{min-height:92px;resize:vertical}
 ::placeholder{color:#9aa5d3;opacity:1}
-#allergien{margin-top:12px}
 button{font:inherit;cursor:pointer;border-radius:16px;padding:14px 20px;min-height:48px}
 .haupt{width:100%;border:0;background:var(--gold);color:var(--nacht);font-size:1.2rem;font-weight:800;min-height:60px}
 .haupt:disabled{opacity:.6;cursor:default}
@@ -125,8 +124,7 @@ const FRIST = Date.parse('2026-12-28T17:00:00+01:00');
 // Auswahlmöglichkeiten: einfach ergänzen oder löschen (bitte ohne Kommas im Text)
 const FRAGEN = {
   fragen1: [
-    ['ernaehrung', 'Wie isst du?', ['Alles', 'Vegetarisch', 'Vegan'], 'radio'],
-    ['allergienListe', 'Allergien oder Unverträglichkeiten?', ['Laktose', 'Gluten', 'Nüsse', 'Ei', 'Fisch', 'Meeresfrüchte', 'Soja', 'Senf', 'Sellerie']]
+    ['ernaehrung', 'Wie isst du?', ['Alles', 'Vegetarisch', 'Vegan'], 'radio']
   ],
   fragen2: [
     ['kaese', 'Käse', ['Raclettekäse klassisch', 'Raclette mit Pfeffer', 'Raclette geräuchert', 'Mozzarella', 'Gouda', 'Camembert', 'Feta', 'Ziegenkäse', 'Veganer Käse']],
@@ -140,7 +138,7 @@ const FRAGEN = {
     ['mitAlkohol', 'Mit Alkohol', ['Lillet', 'Sekt', 'Aperol Spritz', 'Bier', 'Radler', 'Gin Tonic', 'Wodka', 'Bacardi Razz', 'Berliner Luft']]
   ]
 };
-const TEXTE = ['name', 'allergien', 'bringtMit', 'wuensche'];
+const TEXTE = ['name', 'bringtMit', 'wuensche'];
 
 // ---------- Formular aufbauen ----------
 const $ = id => document.getElementById(id);
@@ -166,11 +164,6 @@ for (const [ort, liste] of Object.entries(FRAGEN)) {
     $(ort).append(fs);
   }
 }
-const allergien = document.createElement('input');
-Object.assign(allergien, { type: 'text', id: 'allergien', maxLength: 250, placeholder: 'Etwas anderes? Hier eintragen' });
-allergien.setAttribute('aria-label', 'Weitere Allergien oder Unverträglichkeiten');
-$('f-allergienListe').append(allergien);
-
 const felder = key => [...document.getElementsByName(key)];
 const gewaehlt = key => felder(key).filter(i => i.checked).map(i => i.value);
 
@@ -272,8 +265,7 @@ $('formular').addEventListener('submit', async ev => {
   const abbruch = new AbortController();
   const wecker = setTimeout(() => abbruch.abort(), 30000);
   try {
-    const { allergienListe, ...rest } = a;
-    const paket = { ...rest, id, ernaehrung: a.ernaehrung[0], allergien: [...allergienListe, a.allergien].filter(Boolean).join(', ') };
+    const paket = { ...a, id, ernaehrung: a.ernaehrung[0] };
     // Als einfacher Text gesendet, weil Google-Skripte sonst die Anfrage ablehnen.
     const antwort = await fetch(SKRIPT_URL, { method: 'POST', body: JSON.stringify(paket), signal: abbruch.signal });
     const d = await antwort.json();
