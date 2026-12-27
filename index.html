@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1433">
+<title>Raclette an Silvester</title>
+<meta name="description" content="Was kommt auf dein Pfännchen? Kurz ankreuzen, dauert 2 Minuten.">
+<meta property="og:title" content="Raclette an Silvester 🧀🎆">
+<meta property="og:description" content="Was kommt auf dein Pfännchen? Bitte bis 28.12., 17:00 Uhr ankreuzen.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧀</text></svg>">
+<style>
+:root{--nacht:#0d1433;--blau:#18214d;--linie:#4a5690;--gold:#ffc94d;--creme:#fff6e0;--leise:#bcc5ea;--rot:#ff9c8f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:dark;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--nacht);color:var(--creme);font:17px/1.5 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#himmel{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+main{max-width:600px;margin:auto;padding:max(28px,env(safe-area-inset-top)) 18px 60px}
+h1{font-size:clamp(2.5rem,12.5vw,4.2rem);line-height:.98;letter-spacing:-.03em;font-weight:850;margin:0 0 14px;text-wrap:balance}
+h1 span{color:var(--gold)}
+h2{font-size:1.4rem;line-height:1.2;margin:0 0 4px}
+p{margin:0 0 12px}
+.leise{color:var(--leise);font-size:.95rem}
+#uhr{background:var(--gold);color:var(--nacht);border-radius:22px;padding:18px 16px;margin:24px 0 36px}
+#ziffern{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:8px 0 12px}
+#ziffern b{display:block;font-size:clamp(2.2rem,11vw,3.4rem);line-height:1;font-weight:850;font-variant-numeric:tabular-nums}
+#ziffern span{font-size:.82rem;font-weight:600}
+#uhr p{margin:0;font-weight:650;text-align:center;line-height:1.35}
+fieldset,.feld{border:0;padding:0;margin:0 0 34px;min-width:0}
+legend,.feld>label{font-size:1.25rem;font-weight:750;padding:0;margin-bottom:10px;display:block}
+.gruppe{margin:44px 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chips span{display:flex;align-items:center;min-height:46px;padding:9px 16px;border:1.5px solid var(--linie);border-radius:23px;background:var(--blau);line-height:1.2}
+.chips input:checked+span{background:var(--gold);border-color:var(--gold);color:var(--nacht);font-weight:700}
+.chips input:focus-visible+span,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+input[type=text],textarea{width:100%;font:inherit;color:inherit;background:var(--blau);border:1.5px solid var(--linie);border-radius:14px;padding:13px 15px}
+input[type=text]:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+textarea{min-height:92px;resize:vertical}
+::placeholder{color:#9aa5d3;opacity:1}
+#allergien{margin-top:12px}
+button{font:inherit;cursor:pointer;border-radius:16px;padding:14px 20px;min-height:48px}
+.haupt{width:100%;border:0;background:var(--gold);color:var(--nacht);font-size:1.2rem;font-weight:800;min-height:60px}
+.haupt:disabled{opacity:.6;cursor:default}
+.neben{background:none;color:var(--creme);border:1.5px solid var(--linie);width:100%;margin-top:12px}
+#fehler{color:var(--rot);font-weight:650;margin:0 0 14px}
+.karte{background:var(--blau);border-radius:22px;padding:28px 22px;margin-bottom:28px}
+.karte h2{font-size:1.9rem;margin-bottom:10px}
+#hinweis{padding:18px}
+footer{margin-top:26px}
+</style>
+</head>
+<body>
+<canvas id="himmel" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <h1>Raclette an <span>Silvester</span></h1>
+    <p id="intro">Was kommt auf dein Pfännchen und was ins Glas? Kreuz alles an, was du magst. Das dauert etwa 2 Minuten.</p>
+  </header>
+
+  <section id="uhr" aria-label="Countdown bis zum Einsendeschluss">
+    <div id="ziffern" role="timer">
+      <div><b id="t">–</b><span>Tage</span></div>
+      <div><b id="h">–</b><span>Stunden</span></div>
+      <div><b id="m">–</b><span>Minuten</span></div>
+      <div><b id="s">–</b><span>Sekunden</span></div>
+    </div>
+    <p>Wir brauchen deine Antwort bis 28.12., 17:00 Uhr, damit wir einkaufen können.</p>
+  </section>
+
+  <section id="zu" class="karte" hidden>
+    <h2>Abstimmung geschlossen</h2>
+    <p>Die Frist ist am 28.12. um 17:00 Uhr abgelaufen. Jetzt wird eingekauft.</p>
+    <p>Fehlt noch etwas Wichtiges, zum Beispiel eine Allergie? Dann melde dich bitte direkt bei uns.</p>
+  </section>
+
+  <section id="danke" class="karte" hidden tabindex="-1">
+    <h2>Ist angekommen, danke!</h2>
+    <p>Deine Antwort ist gespeichert. Bis zum Einsendeschluss kannst du sie noch ändern.</p>
+    <button type="button" class="neben" id="aendern">Antwort ändern</button>
+    <button type="button" class="neben" id="weitere">Für eine weitere Person ausfüllen</button>
+  </section>
+
+  <form id="formular" novalidate>
+    <div id="hinweis" class="karte" hidden>
+      <p>Von diesem Gerät kam schon eine Antwort. Wenn du absendest, wird sie ersetzt.</p>
+      <button type="button" class="neben" id="weitere2">Für eine weitere Person ausfüllen</button>
+    </div>
+
+    <div class="feld">
+      <label for="name">Wie heißt du?</label>
+      <input type="text" id="name" maxlength="60" autocomplete="name" placeholder="Dein Name">
+    </div>
+    <div id="fragen1"></div>
+    <div class="gruppe"><h2>Aufs Pfännchen</h2><p class="leise">Mehrere Antworten sind möglich.</p></div>
+    <div id="fragen2"></div>
+    <div class="gruppe"><h2>Ins Glas</h2><p class="leise">Mehrere Antworten sind möglich.</p></div>
+    <div id="fragen3"></div>
+    <div class="gruppe"><h2>Zum Schluss</h2></div>
+    <div class="feld">
+      <label for="bringtMit">Das bringe ich selbst mit</label>
+      <textarea id="bringtMit" maxlength="400" placeholder="Zum Beispiel Nudelsalat oder ein Raclettegerät"></textarea>
+    </div>
+    <div class="feld">
+      <label for="wuensche">Sonstige Wünsche</label>
+      <textarea id="wuensche" maxlength="1000" placeholder="Was fehlt in der Liste?"></textarea>
+    </div>
+    <p id="fehler" role="alert" hidden></p>
+    <button class="haupt" id="senden">Absenden</button>
+    <footer class="leise">Deine Angaben landen in einer privaten Google-Tabelle, die nur wir für die Planung nutzen. Damit du sie ändern kannst, merkt sich auch dieses Gerät deine Antwort.</footer>
+  </form>
+</main>
+
+<script>
+'use strict';
+// ---------- Einstellungen ----------
+// Adresse des Google-Skripts (endet auf /exec)
+const SKRIPT_URL = '';
+// Einsendeschluss, deutsche Zeit. Bei Änderung auch in google-skript/Code.gs anpassen.
+const FRIST = Date.parse('2026-12-28T17:00:00+01:00');
+
+// Auswahlmöglichkeiten: einfach ergänzen oder löschen (bitte ohne Kommas im Text)
+const FRAGEN = {
+  fragen1: [
+    ['ernaehrung', 'Wie isst du?', ['Alles', 'Vegetarisch', 'Vegan'], 'radio'],
+    ['allergienListe', 'Allergien oder Unverträglichkeiten?', ['Laktose', 'Gluten', 'Nüsse', 'Ei', 'Fisch', 'Meeresfrüchte', 'Soja', 'Senf', 'Sellerie']]
+  ],
+  fragen2: [
+    ['kaese', 'Käse', ['Raclettekäse klassisch', 'Raclette mit Pfeffer', 'Raclette geräuchert', 'Mozzarella', 'Gouda', 'Camembert', 'Feta', 'Ziegenkäse', 'Veganer Käse']],
+    ['fleisch', 'Fleisch & Fisch', ['Kochschinken', 'Salami', 'Speck', 'Hähnchen', 'Rind', 'Hackbällchen', 'Garnelen', 'Lachs', 'Thunfisch']],
+    ['gemuese', 'Gemüse & Obst', ['Paprika', 'Champignons', 'Zucchini', 'Tomaten', 'Mais', 'Zwiebeln', 'Frühlingszwiebeln', 'Brokkoli', 'Spinat', 'Jalapeños', 'Oliven', 'Ananas', 'Birne']],
+    ['beilagen', 'Beilagen', ['Kartoffeln', 'Baguette', 'Grüner Salat', 'Nudelsalat', 'Gewürzgurken', 'Silberzwiebeln', 'Eier', 'Räuchertofu']],
+    ['sossen', 'Soßen', ['Knoblauchsoße', 'Kräuterquark', 'Cocktailsoße', 'Currysoße', 'Barbecuesoße', 'Süß-scharfe Chilisoße', 'Ketchup', 'Mayo', 'Senf', 'Vegane Aioli']]
+  ],
+  fragen3: [
+    ['ohneAlkohol', 'Ohne Alkohol', ['Wasser still', 'Wasser mit Kohlensäure', 'Cola', 'Cola Zero', 'Limo', 'Apfelschorle', 'Orangensaft', 'Spezi', 'Eistee', 'Alkoholfreies Bier', 'Alkoholfreier Sekt', 'Kaffee', 'Tee']],
+    ['mitAlkohol', 'Mit Alkohol', ['Sekt', 'Weißwein', 'Rotwein', 'Rosé', 'Bier', 'Radler', 'Aperol Spritz', 'Glühwein', 'Gin Tonic', 'Wodka-Mix', 'Rum-Cola', 'Schnaps']]
+  ]
+};
+const TEXTE = ['name', 'allergien', 'bringtMit', 'wuensche'];
+
+// ---------- Formular aufbauen ----------
+const $ = id => document.getElementById(id);
+const alleFragen = Object.values(FRAGEN).flat();
+for (const [ort, liste] of Object.entries(FRAGEN)) {
+  for (const [key, titel, optionen, typ = 'checkbox'] of liste) {
+    const fs = document.createElement('fieldset');
+    fs.id = 'f-' + key;
+    const lg = document.createElement('legend');
+    lg.textContent = titel;
+    const chips = document.createElement('div');
+    chips.className = 'chips';
+    for (const o of optionen) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = typ; input.name = key; input.value = o;
+      const span = document.createElement('span');
+      span.textContent = o;
+      label.append(input, span);
+      chips.append(label);
+    }
+    fs.append(lg, chips);
+    $(ort).append(fs);
+  }
+}
+const allergien = document.createElement('input');
+Object.assign(allergien, { type: 'text', id: 'allergien', maxLength: 250, placeholder: 'Etwas anderes? Hier eintragen' });
+allergien.setAttribute('aria-label', 'Weitere Allergien oder Unverträglichkeiten');
+$('f-allergienListe').append(allergien);
+
+const felder = key => [...document.getElementsByName(key)];
+const gewaehlt = key => felder(key).filter(i => i.checked).map(i => i.value);
+
+// Wer vegetarisch oder vegan isst, braucht die Fleischauswahl nicht.
+function ernaehrungAnwenden() {
+  const ohneFleisch = ['Vegetarisch', 'Vegan'].includes(gewaehlt('ernaehrung')[0]);
+  $('f-fleisch').hidden = ohneFleisch;
+}
+$('f-ernaehrung').addEventListener('change', ernaehrungAnwenden);
+
+// ---------- Antwort auf diesem Gerät merken ----------
+const SPEICHER = 'raclette-silvester-2026';
+const neueId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+let id = neueId();
+
+function sammeln() {
+  const a = {};
+  TEXTE.forEach(k => a[k] = $(k).value.trim());
+  alleFragen.forEach(([k]) => a[k] = gewaehlt(k));
+  if ($('f-fleisch').hidden) a.fleisch = [];
+  return a;
+}
+function ausfuellen(a) {
+  TEXTE.forEach(k => $(k).value = a[k] || '');
+  alleFragen.forEach(([k]) => felder(k).forEach(i => i.checked = (a[k] || []).includes(i.value)));
+  ernaehrungAnwenden();
+}
+try {
+  const alt = JSON.parse(localStorage.getItem(SPEICHER));
+  if (alt && alt.id) { id = alt.id; ausfuellen(alt.antwort); $('hinweis').hidden = false; }
+} catch (e) { /* Speicher gesperrt, zum Beispiel im privaten Modus */ }
+
+function weiterePerson() {
+  id = neueId();
+  ausfuellen({});
+  $('hinweis').hidden = true;
+  zeigeFormular();
+  $('name').focus();
+}
+function zeigeFormular() {
+  if (geschlossen) return;
+  $('danke').hidden = true;
+  $('formular').hidden = false;
+  $('formular').scrollIntoView();
+}
+$('aendern').onclick = zeigeFormular;
+$('weitere').onclick = $('weitere2').onclick = weiterePerson;
+
+// ---------- Countdown ----------
+let versatz = 0;        // Unterschied zwischen Handy-Uhr und Google-Uhr
+let geschlossen = false;
+function schliessen() {
+  geschlossen = true;
+  ['intro', 'uhr', 'formular', 'danke'].forEach(x => $(x).hidden = true);
+  $('zu').hidden = false;
+}
+function oeffnen() {
+  geschlossen = false;
+  $('zu').hidden = true;
+  $('intro').hidden = $('uhr').hidden = $('formular').hidden = false;
+}
+function ticken() {
+  const rest = FRIST - (Date.now() + versatz);
+  if (rest <= 0) { if (!geschlossen) schliessen(); return; }
+  if (geschlossen) oeffnen();
+  const sek = Math.floor(rest / 1000);
+  const z = n => String(n).padStart(2, '0');
+  $('t').textContent = Math.floor(sek / 86400);
+  $('h').textContent = z(Math.floor(sek / 3600) % 24);
+  $('m').textContent = z(Math.floor(sek / 60) % 60);
+  $('s').textContent = z(sek % 60);
+}
+ticken();
+setInterval(ticken, 1000);
+if (SKRIPT_URL) {
+  // Falls eine Handy-Uhr falsch geht, zählt die Uhr von Google.
+  fetch(SKRIPT_URL).then(r => r.json()).then(d => {
+    if (d.jetzt && Math.abs(d.jetzt - Date.now()) > 15000) { versatz = d.jetzt - Date.now(); ticken(); }
+  }).catch(() => {});
+}
+
+// ---------- Absenden ----------
+function fehler(text) { $('fehler').textContent = text; $('fehler').hidden = !text; }
+$('formular').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  fehler('');
+  const a = sammeln();
+  if (!a.name) { fehler('Bitte trag oben noch deinen Namen ein.'); $('name').focus(); return; }
+  if (!a.ernaehrung.length) {
+    fehler('Bitte wähle oben noch aus, wie du isst.');
+    $('f-ernaehrung').scrollIntoView({ block: 'center' });
+    felder('ernaehrung')[0].focus({ preventScroll: true });
+    return;
+  }
+  if (!SKRIPT_URL) { fehler('Das Formular wird gerade noch eingerichtet. Bitte versuch es später noch einmal.'); return; }
+
+  const knopf = $('senden');
+  knopf.disabled = true; knopf.textContent = 'Wird gesendet …';
+  const abbruch = new AbortController();
+  const wecker = setTimeout(() => abbruch.abort(), 30000);
+  try {
+    const { allergienListe, ...rest } = a;
+    const paket = { ...rest, id, ernaehrung: a.ernaehrung[0], allergien: [...allergienListe, a.allergien].filter(Boolean).join(', ') };
+    // Als einfacher Text gesendet, weil Google-Skripte sonst die Anfrage ablehnen.
+    const antwort = await fetch(SKRIPT_URL, { method: 'POST', body: JSON.stringify(paket), signal: abbruch.signal });
+    const d = await antwort.json();
+    if (d.grund === 'geschlossen') { versatz = Math.max(versatz, FRIST - Date.now()); schliessen(); scrollTo(0, 0); return; }
+    if (!d.ok) throw new Error(d.grund);
+    try { localStorage.setItem(SPEICHER, JSON.stringify({ id, antwort: a })); } catch (e) {}
+    $('formular').hidden = true;
+    $('hinweis').hidden = false;
+    $('danke').hidden = false;
+    $('danke').focus({ preventScroll: true });
+    scrollTo(0, 0);
+    for (let i = 0; i < 6; i++) setTimeout(rakete, i * 280);
+  } catch (e) {
+    fehler('Das hat nicht geklappt. Prüf deine Internetverbindung und tippe noch einmal auf „Absenden“. Deine Antwort wird dabei nicht doppelt gezählt.');
+  } finally {
+    clearTimeout(wecker);
+    knopf.disabled = false; knopf.textContent = 'Absenden';
+  }
+});
+
+// ---------- Feuerwerk ----------
+const bild = $('himmel'), stift = bild.getContext('2d');
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let funken = [], laeuft = false;
+function rakete() {
+  if (ruhig) return;
+  const x = innerWidth * (.12 + Math.random() * .76), y = innerHeight * (.08 + Math.random() * .3);
+  const farbe = ['#ffc94d', '#fff6e0', '#ff8f7a', '#8fb4ff'][Math.floor(Math.random() * 4)];
+  for (let i = 0; i < 46; i++) {
+    const w = Math.random() * 6.283, v = 1 + Math.random() * 3.2;
+    funken.push({ x, y, vx: Math.cos(w) * v, vy: Math.sin(w) * v, l: 1, farbe });
+  }
+  if (!laeuft) { laeuft = true; bild.width = innerWidth; bild.height = innerHeight; requestAnimationFrame(malen); }
+}
+function malen() {
+  stift.clearRect(0, 0, bild.width, bild.height);
+  funken = funken.filter(f => f.l > 0);
+  for (const f of funken) {
+    f.x += f.vx; f.y += f.vy; f.vy += .035; f.vx *= .985; f.l -= .014;
+    stift.globalAlpha = Math.max(f.l, 0); stift.fillStyle = f.farbe;
+    stift.beginPath(); stift.arc(f.x, f.y, 2.2, 0, 6.283); stift.fill();
+  }
+  if (funken.length) requestAnimationFrame(malen); else laeuft = false;
+}
+if (!geschlossen) [300, 900, 1500].forEach(ms => setTimeout(rakete, ms));
+</script>
+</body>
+</html>
